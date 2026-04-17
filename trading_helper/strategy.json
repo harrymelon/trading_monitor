@@ -1,0 +1,28 @@
+{
+  "list": [
+    {
+      "long": "ANKR",
+      "short": "ASTR",
+      "stop": 2,
+      "top": 0,
+      "bottom": 0,
+      "cur": 0
+    },
+    {
+      "long": "STORJ",
+      "short": "1000SHIB",
+      "stop": 2,
+      "top": 0,
+      "bottom": 0,
+      "cur": 0
+    },
+    {
+      "long": "RNDR",
+      "short": "LINA",
+      "stop": 2,
+      "top": 0,
+      "bottom": 0,
+      "cur": 0
+    }
+  ]
+}

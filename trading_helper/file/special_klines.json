@@ -1,0 +1,64 @@
+{
+  "rules": [
+    {
+      "source": "binance_futures",
+      "symbol": "BTCUSDT",
+      "name": "BTC",
+      "interval": "1d",
+      "lookback_days": 84,
+      "change_multiplier": 2.0,
+      "change_threshold": 3.0,
+      "volume_multiplier": 2.0,
+      "volume_threshold": 0,
+      "enabled": true
+    },
+    {
+      "source": "trading_data_futures_sina",
+      "symbol": "AU0",
+      "name": "沪金",
+      "interval": "1d",
+      "lookback_days": 60,
+      "change_multiplier": 2.0,
+      "change_threshold": 2.0,
+      "volume_multiplier": 2.0,
+      "volume_threshold": 0,
+      "enabled": true
+    },
+    {
+      "source": "trading_data_futures_sina",
+      "symbol": "SR0",
+      "name": "白糖",
+      "interval": "1d",
+      "lookback_days": 60,
+      "change_multiplier": 2.0,
+      "change_threshold": 2.0,
+      "volume_multiplier": 2.0,
+      "volume_threshold": 0,
+      "enabled": true
+    },
+    {
+      "source": "stocks_sina",
+      "symbol": "sz399006",
+      "name": "创业板指",
+      "interval": "1d",
+      "lookback_days": 60,
+      "change_multiplier": 2.0,
+      "change_threshold": 2.0,
+      "volume_multiplier": 2.0,
+      "volume_threshold": 0,
+      "enabled": true
+    },
+    {
+      "source": "stocks_us_sina",
+      "symbol": ".NDX",
+      "name": "纳斯达克100",
+      "interval": "1d",
+      "lookback_days": 60,
+      "change_multiplier": 2.0,
+      "change_threshold": 2.0,
+      "volume_multiplier": 2.0,
+      "volume_threshold": 0,
+      "enabled": true
+    }
+  ]
+}

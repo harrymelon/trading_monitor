@@ -1,0 +1,4 @@
+.DS_Store
+.env
+.claude/
+trading_data/data/

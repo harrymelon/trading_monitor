@@ -1,0 +1,6 @@
+.venv/
+.idea/
+.claude/
+file/
+.env
+*.git_backup.tar.gz

@@ -1,0 +1,7 @@
+{
+  "enable_test_push": true,
+  "push_tokens": [
+    "your_push_token_1",
+    "your_push_token_2"
+  ]
+}
