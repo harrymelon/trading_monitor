@@ -143,4 +143,4 @@ go run main.go
 
 ## License
 
-MIT
+Apache License 2.0 - 详见 [LICENSE](LICENSE)
