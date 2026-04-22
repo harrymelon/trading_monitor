@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"time"
 	"trading_helper/model"
@@ -23,7 +24,7 @@ func GetBybitAnnouncements() ([]model.BybitAnnouncement, error) {
 		if err == nil {
 			break
 		}
-		fmt.Printf("[GetBybitAnnouncements] 第%d次请求失败: %v\n", i+1, err)
+		log.Printf("[GetBybitAnnouncements] 第%d次请求失败: %v\n", i+1, err)
 		if i < 2 {
 			time.Sleep(time.Second)
 		}
@@ -51,7 +52,7 @@ func GetBybitAnnouncements() ([]model.BybitAnnouncement, error) {
 		result.Result.List[i].PublishTime = item.PublishTime / 1000
 	}
 
-	fmt.Printf("[GetBybitAnnouncements] full result: %v\n", result)
+	log.Printf("[GetBybitAnnouncements] full result: %v\n", result)
 
 	return result.Result.List, nil
 }

@@ -1,7 +1,7 @@
 package service
 
 import (
-	"fmt"
+	"log"
 	"sort"
 	"trading_helper/external"
 	"trading_helper/model"
@@ -17,13 +17,13 @@ func NewCryptoList(req *model.NewCryptoListReq) (result []model.StartInfo, err e
 	// 获取数据
 	bnList, err := external.GetFuturesBn()
 	if err != nil {
-		fmt.Printf("[GetFuturesBn] err: %v\n", err)
+		log.Printf("[GetFuturesBn] err: %v\n", err)
 		return
 	}
 
 	alphaList, err := external.GetAlphaSymbols()
 	if err != nil {
-		fmt.Printf("[GetAlphaSymbols] err: %v\n", err)
+		log.Printf("[GetAlphaSymbols] err: %v\n", err)
 		return
 	}
 

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"trading_helper/config"
@@ -44,7 +45,7 @@ func pushSingleMessage(message, url string) error {
 		return fmt.Errorf("[PushMessage] response error: status code %d", resp.StatusCode)
 	}
 
-	fmt.Printf("[PushMessage] push success\n")
+	log.Printf("[PushMessage] push success\n")
 	return nil
 }
 

@@ -6,7 +6,7 @@ RUN pip install --no-cache-dir --prefer-binary -r requirements.txt
 COPY trading_data/src /app/trading_data/src
 
 # === Go build ===
-FROM golang:1.18-alpine AS go-builder
+FROM golang:1.21-alpine AS go-builder
 WORKDIR /src
 COPY trading_helper/go.mod trading_helper/go.sum ./
 RUN go mod download

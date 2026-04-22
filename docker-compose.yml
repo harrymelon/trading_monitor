@@ -1,23 +1,13 @@
 version: "3.8"
 
 services:
-  trading-data:
-    build: ./trading_data
-    ports:
-      - "8000:8000"
-    env_file:
-      - .env
-    restart: unless-stopped
-
-  trading-helper:
-    build: ./trading_helper
+  trading-monitor:
+    build: .
     ports:
       - "8888:8888"
     env_file:
       - .env
     environment:
-      - TRADING_DATA_HOST=http://trading-data:8000
+      - TRADING_DATA_HOST=http://127.0.0.1:8000
       - TEST_TAG=${TEST_TAG:-true}
-    depends_on:
-      - trading-data
     restart: unless-stopped

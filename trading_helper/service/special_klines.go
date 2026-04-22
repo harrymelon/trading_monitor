@@ -411,6 +411,15 @@ func formatVolume(value float64) string {
 	return fmt.Sprintf("%.0f", value)
 }
 
+// formatPrice 根据数据源类型返回格式化的价格字符串
+// 国内期货显示结算价，加密货币和股票显示收盘价
+func formatPrice(rule model.SpecialKLineRule, latest model.KLine) string {
+	if rule.Source == "trading_data_futures_sina" {
+		return fmt.Sprintf("💰 结算价: %.2f", latest.Settle)
+	}
+	return fmt.Sprintf("💰 收盘价: %.2f", latest.Close)
+}
+
 // getDisplayName 获取显示名称，若配置name则使用name，否则使用symbol
 func getDisplayName(rule model.SpecialKLineRule) string {
 	if rule.Name != "" {
@@ -469,16 +478,20 @@ func formatSpecialKLineMessage(input KLineMessageInput) string {
 		reasonText = "⏸️ 未触发告警条件"
 	}
 	
+	priceLine := formatPrice(input.Stats.Rule, input.Stats.Latest)
+
 	return fmt.Sprintf(
 		"%s | %s\n"+
 		"━━━━━━━━━━━━━━━━━━━━\n"+
 		"📌 标的: %s\n"+
+		"%s\n"+
 		"%s 涨跌幅: %+.2f%% (均值: %.2f%%)\n"+
 		"📈 成交量: %s (均值: %s)\n"+
 		"🔔 状态: %s",
 		triggerType,
 		input.Stats.Rule.Symbol,
 		displayName,
+		priceLine,
 		changeEmoji,
 		latestChange,
 		avgChange,

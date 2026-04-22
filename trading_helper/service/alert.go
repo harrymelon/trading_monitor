@@ -2,7 +2,7 @@ package service
 
 import (
 	"encoding/json"
-	"fmt"
+	"log"
 	"time"
 	"trading_helper/consts"
 	"trading_helper/dal/os"
@@ -15,13 +15,13 @@ func CheckNewFutures() error {
 	config := &model.AlertConfig{}
 	err := os.GetOsObject(consts.AlertKey, config)
 	if err != nil {
-		fmt.Printf("[GetOsObject] err: %v\n", err)
+		log.Printf("[GetOsObject] err: %v\n", err)
 		return err
 	}
 
 	list, err := external.GetBybitAnnouncements()
 	if err != nil {
-		fmt.Printf("[GetBybitAnnouncements] err: %v\n", err)
+		log.Printf("[GetBybitAnnouncements] err: %v\n", err)
 		return err
 	}
 	for i, j := 0, len(list)-1; i < j; i, j = i+1, j-1 {
@@ -30,13 +30,13 @@ func CheckNewFutures() error {
 
 	bnList, err := external.GetFuturesBn()
 	if err != nil {
-		fmt.Printf("[GetFuturesBn] err: %v\n", err)
+		log.Printf("[GetFuturesBn] err: %v\n", err)
 		return err
 	}
 
 	alphaList, err := external.GetAlphaSymbols()
 	if err != nil {
-		fmt.Printf("[GetAlphaSymbols] err: %v\n", err)
+		log.Printf("[GetAlphaSymbols] err: %v\n", err)
 		return err
 	}
 
@@ -46,7 +46,7 @@ func CheckNewFutures() error {
 			continue
 		}
 		if err = external.PushMessage(FormatByMessage(a.Title)); err != nil {
-			fmt.Printf("[PushMessage] err: %v\n", err)
+			log.Printf("[PushMessage] err: %v\n", err)
 			continue
 		}
 
@@ -61,7 +61,7 @@ func CheckNewFutures() error {
 			continue
 		}
 		if err = external.PushMessage(FormatBnMessage(a.Symbol)); err != nil {
-			fmt.Printf("[PushMessage] err: %v\n", err)
+			log.Printf("[PushMessage] err: %v\n", err)
 			continue
 		}
 
@@ -76,7 +76,7 @@ func CheckNewFutures() error {
 			continue
 		}
 		if err = external.PushMessage(FormatAlphaMessage(a)); err != nil {
-			fmt.Printf("[PushMessage] err: %v\n", err)
+			log.Printf("[PushMessage] err: %v\n", err)
 			continue
 		}
 
@@ -88,7 +88,7 @@ func CheckNewFutures() error {
 	if updated {
 		configData, _ := json.Marshal(config)
 		if err = os.PutObject(consts.AlertKey, configData); err != nil {
-			fmt.Printf("[PutObject] err: %v\n", err)
+			log.Printf("[PutObject] err: %v\n", err)
 			return err
 		}
 	}
@@ -132,13 +132,13 @@ func GetData() (*model.AlertCronjobData, error) {
 	config := &model.AlertConfig{}
 	err := os.GetOsObject(consts.AlertKey, config)
 	if err != nil {
-		fmt.Printf("[GetOsObject] err: %v\n", err)
+		log.Printf("[GetOsObject] err: %v\n", err)
 		return nil, err
 	}
 
 	list, err := external.GetBybitAnnouncements()
 	if err != nil {
-		fmt.Printf("[GetBybitAnnouncements] err: %v\n", err)
+		log.Printf("[GetBybitAnnouncements] err: %v\n", err)
 		return nil, err
 	}
 	for i, j := 0, len(list)-1; i < j; i, j = i+1, j-1 {
@@ -147,13 +147,13 @@ func GetData() (*model.AlertCronjobData, error) {
 
 	bnList, err := external.GetFuturesBn()
 	if err != nil {
-		fmt.Printf("[GetFuturesBn] err: %v\n", err)
+		log.Printf("[GetFuturesBn] err: %v\n", err)
 		return nil, err
 	}
 
 	alphaList, err := external.GetAlphaSymbols()
 	if err != nil {
-		fmt.Printf("[GetAlphaSymbols] err: %v\n", err)
+		log.Printf("[GetAlphaSymbols] err: %v\n", err)
 		return nil, err
 	}
 
@@ -231,7 +231,7 @@ func SendMessage(coin []model.Coin) error {
 			symbol = FormatBnMessage(coin.Symbol)
 		}
 		if err := external.PushMessage(symbol); err != nil {
-			fmt.Printf("[PushMessage] err: %v\n", err)
+			log.Printf("[PushMessage] err: %v\n", err)
 			return err
 		}
 	}
