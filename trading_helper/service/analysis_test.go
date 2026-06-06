@@ -16,8 +16,17 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+func skipExternalTest(t *testing.T) {
+	t.Helper()
+	if os.Getenv("ENABLE_EXTERNAL_TESTS") != "1" {
+		t.Skip("requires ENABLE_EXTERNAL_TESTS=1 and external Binance network access")
+	}
+}
+
 // TestFilterFutures 验证合约筛选逻辑
 func TestFilterFutures(t *testing.T) {
+	skipExternalTest(t)
+
 	futures, err := external.GetFuturesBn()
 	if err != nil {
 		t.Fatalf("获取合约列表失败: %v", err)
@@ -35,6 +44,8 @@ func TestFilterFutures(t *testing.T) {
 
 // TestAnalyzeOneSymbol 验证单个标的的分析逻辑
 func TestAnalyzeOneSymbol(t *testing.T) {
+	skipExternalTest(t)
+
 	futures, err := external.GetFuturesBn()
 	if err != nil {
 		t.Fatalf("获取合约列表失败: %v", err)
@@ -66,6 +77,8 @@ func TestAnalyzeOneSymbol(t *testing.T) {
 
 // TestFullAnalysis 完整流程测试（2024-01-01 ~ 2026-03-30）
 func TestFullAnalysis(t *testing.T) {
+	skipExternalTest(t)
+
 	req := model.NewListingAnalysisReq{
 		StartDate: "2024-01-01",
 		EndDate:   "2026-03-30",

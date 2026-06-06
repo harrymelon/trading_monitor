@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Required Session Reading
+
+Read `../docs/architecture.md` at the start of every session before editing code or docs. It is the stable architecture contract for this repository; keep Go changes aligned with its L1-L5 layer boundaries, configuration rules, and Docker two-service shape.
+
 ## Project Overview
 
 This is a quantitative trading helper application written in Go that provides:

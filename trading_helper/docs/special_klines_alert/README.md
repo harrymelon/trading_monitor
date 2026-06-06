@@ -10,9 +10,9 @@
 
 - `POST /alert/special/kline` -> `handler.SpecialKLinesAlert`
 
-## 配置（OSS）
+## 配置
 
-配置存储在 Aliyun OSS，键为 `special_klines.json`，运行时动态加载。
+配置默认存储在 Aliyun OSS，键为 `special_klines.json`，运行时动态加载。调试时可设置 `CONFIG_BACKEND=local`，从 `LOCAL_CONFIG_DIR` 读取同名 JSON 文件；`LOCAL_CONFIG_DIR` 默认是 `file`。
 
 字段说明：
 - `source`：数据源标识，支持 `binance_futures`、`trading_data_futures_sina`
@@ -35,7 +35,7 @@
 
 ## 设计说明
 
-1. `service/SpecialKLinesAlert` 从 OSS 读取配置。
+1. `service/SpecialKLinesAlert` 从对象配置层读取配置，本地调试可走 `file/special_klines.json`，线上走 OSS。
 2. 每条规则通过数据源接口解耦，便于扩展不同数据源。
 3. 取最新已收盘K线与最近 60 天历史均值进行比对。
 4. 成交额使用数据源返回的成交量/成交额字段；币安来源会换算为"亿"。
@@ -84,11 +84,13 @@ go run main.go
 curl -X POST http://127.0.0.1:8888/alert/special/kline
 ```
 
+当 `TEST_TAG=true` 时，接口会在 `data` 中返回结构化执行报告，包含每条规则的最新 K 线、均值、触发原因、是否推送、飞书文本 payload 以及规则级错误；生产模式下仍保持原有的简洁响应。
+
 ## 调试与迭代
 
 1. 修改 OSS 中的 `special_klines.json` 以调整倍率或阈值。
 2. 重新调用路由验证触发情况。
-3. 如结果异常，查看 `service/special_klines.go` 日志，核对K线数量、均值与最新值。
+3. 如结果异常，优先查看测试模式返回的 `errors` 与每条规则的 `skipped_reason`，再核对 `service/special_klines.go` 日志。
 4. 本地调试时可用 `file/special_klines.json` 作为模板，并与 OSS 保持一致，便于 AI 持续调试。
 
 ## 配置变更备忘录
@@ -102,3 +104,4 @@ curl -X POST http://127.0.0.1:8888/alert/special/kline
 | 2026-03-06 | 策略模式重构 | 使用 `MarketStrategy` 接口统一封装不同市场的计算逻辑，代码抽到 `strategy/` 目录 |
 | 2026-03-07 | 正负波动显示 | 推送消息中显示涨跌幅的正负号（📈上涨/📉下跌） |
 | 2026-03-07 | 新增标的 | 创业板指(sz399006)、纳斯达克100(.NDX)、黄金(XAUUSDT) |
+| 2026-04-27 | 测试模式结构化返回 | `TEST_TAG=true` 时返回规则执行报告和通知 payload，便于本地化验证 |

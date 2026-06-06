@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"trading_helper/config"
 	"trading_helper/errno"
 	"trading_helper/model"
 	"trading_helper/response"
@@ -59,9 +60,26 @@ func AlertCronjob(ctx context.Context, c *app.RequestContext) {
 }
 
 func SpecialKLinesAlert(ctx context.Context, c *app.RequestContext) {
-	if err := service.SpecialKLinesAlert(); err != nil {
-		log.Printf("[SpecialKLinesAlert] 执行失败")
+	req := &model.SpecialKLineAlertReq{}
+	if raw := c.GetRawData(); len(raw) > 0 {
+		if err := json.Unmarshal(raw, req); err != nil {
+			log.Printf("[SpecialKLinesAlert] 解析请求失败: %v 使用默认 daily", err)
+			req = &model.SpecialKLineAlertReq{}
+		}
+	}
+
+	resp, err := service.SpecialKLinesAlert(req.Mode)
+	if err != nil {
+		log.Printf("[SpecialKLinesAlert] 执行失败 mode=%s", req.Mode)
+		if config.TestTag() {
+			response.Show(ctx, c, errno.ErrInternal, resp)
+			return
+		}
 		response.Show(ctx, c, errno.ErrInternal, nil)
+		return
+	}
+	if config.TestTag() {
+		response.Show(ctx, c, errno.ErrSuccess, resp)
 		return
 	}
 	response.Show(ctx, c, errno.ErrSuccess, nil)

@@ -97,7 +97,7 @@ func TradeBn(req *model.BnTradeReq) bool {
 }
 
 func GetCurrentBn() (map[string]string, error) {
-	body, err := callBinance("GET", "/fapi/v1/ticker/price", "")
+	body, err := callBinancePublic("GET", "/fapi/v1/ticker/price", "")
 	if err != nil {
 		return nil, err
 	}
@@ -121,9 +121,8 @@ func GetKLinesBn(req *model.BnKLinesReq) {
 		"&interval=" + req.Interval +
 		"&startTime=" + req.StartTime +
 		"&endTime=" + req.EndTime +
-		"&limit=" + req.Limit +
-		"&"
-	body, err := callBinance("GET", "/fapi/v1/klines", params)
+		"&limit=" + req.Limit
+	body, err := callBinancePublic("GET", "/fapi/v1/klines", params)
 	if err != nil {
 		log.Printf("[GetKLinesBn] call api err: %s", err.Error())
 		return
@@ -142,8 +141,8 @@ func GetKLinesBnList(symbol, interval string, limit int) ([]model.KLine, error) 
 	if limit > 0 {
 		params = append(params, "limit="+strconv.Itoa(limit))
 	}
-	query := strings.Join(params, "&") + "&"
-	body, err := callBinance("GET", "/fapi/v1/klines", query)
+	query := strings.Join(params, "&")
+	body, err := callBinancePublic("GET", "/fapi/v1/klines", query)
 	if err != nil {
 		return nil, err
 	}
@@ -185,8 +184,8 @@ func GetKLinesBnFromTime(symbol, interval string, startTimeSec int64, limit int)
 	if limit > 0 {
 		params = append(params, "limit="+strconv.Itoa(limit))
 	}
-	query := strings.Join(params, "&") + "&"
-	body, err := callBinance("GET", "/fapi/v1/klines", query)
+	query := strings.Join(params, "&")
+	body, err := callBinancePublic("GET", "/fapi/v1/klines", query)
 	if err != nil {
 		return nil, err
 	}
@@ -214,7 +213,7 @@ func GetKLinesBnFromTime(symbol, interval string, startTimeSec int64, limit int)
 }
 
 func GetFuturesBn() (list []model.FuturesSymbol, err error) {
-	body, err := callBinance("GET", "/fapi/v1/exchangeInfo", "")
+	body, err := callBinancePublic("GET", "/fapi/v1/exchangeInfo", "")
 	if err != nil {
 		log.Printf("[GetFuturesBn] call api err: %s", err.Error())
 		return
@@ -252,10 +251,19 @@ func clearBn(symbol string) string {
 }
 
 var (
-	BinanceHost      = os.Getenv("BINANCE_HOST")
 	BinanceKey       = os.Getenv("BINANCE_API_KEY")
 	BinanceSecretKey = os.Getenv("BINANCE_SECRET_KEY")
 )
+
+const defaultBinanceHost = "https://fapi.binance.com"
+
+func binanceHost() string {
+	host := strings.TrimSpace(os.Getenv("BINANCE_HOST"))
+	if host == "" {
+		return defaultBinanceHost
+	}
+	return host
+}
 
 func sign(message, secretKey string) string {
 	mac := hmac.New(sha256.New, []byte(secretKey))
@@ -271,7 +279,7 @@ func callBinance(method, path string, params string) ([]byte, error) {
 		"X-MBX-APIKEY": {BinanceKey},
 	}
 
-	url := BinanceHost + path
+	url := binanceHost() + path
 	url += "?" + params + "&signature=" + accessSign
 
 	req, err := http.NewRequest(method, url, nil)
@@ -295,6 +303,37 @@ func callBinance(method, path string, params string) ([]byte, error) {
 	if resp.StatusCode == 429 || resp.StatusCode == 418 {
 		log.Printf("[Binance] 频控! status=%d path=%s body=%s", resp.StatusCode, path, string(b))
 		return nil, fmt.Errorf("币安频控 status=%d", resp.StatusCode)
+	}
+
+	return b, nil
+}
+
+func callBinancePublic(method, path string, params string) ([]byte, error) {
+	url := binanceHost() + path
+	if params != "" {
+		url += "?" + params
+	}
+
+	req, err := http.NewRequest(method, url, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Printf("err: %s", err.Error())
+		return nil, err
+	}
+	defer resp.Body.Close()
+	b, _ := ioutil.ReadAll(resp.Body)
+
+	if resp.StatusCode == 429 || resp.StatusCode == 418 {
+		log.Printf("[Binance] 频控! status=%d path=%s body=%s", resp.StatusCode, path, string(b))
+		return nil, fmt.Errorf("币安频控 status=%d", resp.StatusCode)
+	}
+	if resp.StatusCode >= 400 {
+		return nil, fmt.Errorf("Binance public API status=%d body=%s", resp.StatusCode, string(b))
 	}
 
 	return b, nil

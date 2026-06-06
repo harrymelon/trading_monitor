@@ -10,4 +10,10 @@ services:
     environment:
       - TRADING_DATA_HOST=http://127.0.0.1:8000
       - TEST_TAG=${TEST_TAG:-true}
+      - NOTIFY_BACKEND=${NOTIFY_BACKEND:-mock}
+      - CONFIG_BACKEND=${CONFIG_BACKEND:-local}
+      - LOCAL_CONFIG_DIR=${LOCAL_CONFIG_DIR:-/app/file}
+    volumes:
+      - ./trading_helper/file:/app/file:ro
+      - ./output:/app/output
     restart: unless-stopped

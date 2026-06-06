@@ -40,9 +40,12 @@ cp .env.example .env
 | `ALI_OSS_BUCKET` | OSS Bucket 名称 | 是 |
 | `ALI_OSS_ENDPOINT` | OSS Endpoint | 是 |
 | `ALI_OSS_ENDPOINT_INTERNAL` | OSS 内网 Endpoint | 云端部署时填 |
+| `CONFIG_BACKEND` | 配置来源：`oss` 或 `local`/`file`/`test` | 默认 `oss` |
+| `LOCAL_CONFIG_DIR` | 本地配置目录，读取 `special_klines.json` 等文件 | 默认 `file` |
 | `JWT_SIGN_KEY` | JWT 签名密钥（Base64） | 是 |
 | `FEISHU_WEBHOOK_URL` | 飞书机器人 Webhook（正式） | 是 |
 | `FEISHU_WEBHOOK_TEST_URL` | 飞书机器人 Webhook（测试） | 调试用 |
+| `NOTIFY_BACKEND` | 通知后端：`mock` 写本地文件，`feishu` 发 webhook | 默认 `mock` |
 | `TRADING_DATA_HOST` | trading_data 服务地址 | docker-compose 自动配置 |
 | `TEST_TAG` | 测试模式开关 | 默认 `true` |
 
@@ -52,9 +55,9 @@ cp .env.example .env
 docker-compose up --build
 ```
 
-两个服务会自动启动：
-- `trading-data`：数据服务，端口 8000
-- `trading-helper`：业务服务，端口 8888
+单个 Docker 镜像内会自动启动两个进程：
+- `trading_data`：Python 数据服务，仅在容器内监听 `127.0.0.1:8000`
+- `trading_helper`：Go 业务服务，对外监听 `8888`
 
 ### 3. 测试接口
 
@@ -65,14 +68,14 @@ curl http://127.0.0.1:8888/ping
 # 触发新币上架检查
 curl -X POST http://127.0.0.1:8888/alert/new_crypto
 
-# 触发特殊K线检测（会发飞书通知）
+# 触发特殊K线检测；TEST_TAG=true 时会返回每条规则的结构化执行结果
 curl -X POST http://127.0.0.1:8888/alert/special/kline
 
-# 查看数据服务 - 纳斯达克100
-curl 'http://127.0.0.1:8000/stocks_us/sina?symbol=.NDX'
+# 查看容器内数据服务健康状态
+docker exec <container_name> python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health').read().decode())"
 
-# 查看数据服务 - 白糖期货
-curl 'http://127.0.0.1:8000/futures/sina?symbol=SR0'
+# 查看容器内数据服务 - 白糖期货
+docker exec <container_name> python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/futures/sina?symbol=SR0').read().decode()[:500])"
 ```
 
 ## 通知配置

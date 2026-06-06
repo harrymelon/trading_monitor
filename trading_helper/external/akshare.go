@@ -11,7 +11,15 @@ import (
 	"trading_helper/model"
 )
 
-var TradingDataHost = os.Getenv("TRADING_DATA_HOST")
+const defaultTradingDataHost = "http://127.0.0.1:8000"
+
+func tradingDataHost() string {
+	host := os.Getenv("TRADING_DATA_HOST")
+	if host == "" {
+		return defaultTradingDataHost
+	}
+	return host
+}
 
 func GetFuturesSinaTradingData(symbol string) (*model.TradingDataFuturesSinaResp, error) {
 	if symbol == "" {
@@ -82,7 +90,7 @@ func GetStocksUSSinaTradingData(symbol string) (*model.TradingDataFuturesSinaRes
 }
 
 func callTradingData(method, path, params string) ([]byte, error) {
-	url := TradingDataHost + path
+	url := tradingDataHost() + path
 	if params != "" {
 		url += "?" + params
 	}
