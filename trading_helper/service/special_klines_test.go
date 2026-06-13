@@ -247,6 +247,12 @@ func TestAggregateWeeklyAtUsesSameSaturdayBoundaryForBaseline(t *testing.T) {
 }
 
 func TestHandleWeeklyRuleProducesItem(t *testing.T) {
+	oldWeeklyNow := weeklyNow
+	weeklyNow = func() time.Time {
+		return time.Date(2026, 6, 6, 8, 0, 0, 0, messageTimeZone)
+	}
+	t.Cleanup(func() { weeklyNow = oldWeeklyNow })
+
 	// 100 天连续日 K(用 stocks_sina 走"收盘价基准"路径)
 	klines := make([]model.KLine, 100)
 	for i := 0; i < 100; i++ {

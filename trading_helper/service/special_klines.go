@@ -454,10 +454,10 @@ func formatSpecialKLineMessage(input KLineMessageInput) string {
 
 	return fmt.Sprintf(
 		"🚨 %s | %s\n"+
-			"💰 %s\n"+
-			"📈 涨跌 %+.2f%% / 均 %.2f%%\n"+
-			"📊 量 %s / 均 %s\n"+
-			"🎯 %s",
+			" %s\n"+
+			" 涨跌 %+.2f%% / 均 %.2f%%\n"+
+			" 量 %s / 均 %s\n"+
+			" %s",
 		triggerType,
 		displayName,
 		priceLine,

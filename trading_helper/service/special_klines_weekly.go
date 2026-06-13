@@ -336,7 +336,7 @@ func lastSettle(klines []model.KLine) float64 {
 func formatWeeklyDigest(weekStart, weekEnd string, items []model.SpecialKLineWeeklyItem) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "📅 每周报告\n")
-	fmt.Fprintf(&b, "🕗 %s ~ %s\n\n", weekStart, weekEnd)
+	fmt.Fprintf(&b, "🕗 %s ~ %s\n\n\n", weekStart, weekEnd)
 	for _, it := range items {
 		name := it.Rule.Name
 		if name == "" {
@@ -349,8 +349,8 @@ func formatWeeklyDigest(weekStart, weekEnd string, items []model.SpecialKLineWee
 			price = it.LatestSettle
 		}
 		fmt.Fprintf(&b,
-			"📌 %s %s %.2f\n"+
-				"📈 涨跌 %+.2f%% / 均 %.2f%%;\n📊 量 %s / 均 %s\n\n",
+			"📌 %s \n%s %.2f\n"+
+				"涨跌 %+.2f%% / 均 %.2f%%;\n 量 %s / 均 %s\n\n",
 			name,
 			priceLabel,
 			price,
